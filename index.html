@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ໂປຣແກຣມທົດສອບຄຳສັບພາສາຈີນ (V13 Ultimate)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans Lao', sans-serif; background-color: #f0f4f8; }
+        .chinese-font { font-family: 'Noto Sans SC', sans-serif; }
+        .card { background: white; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); transition: transform 0.2s; }
+        
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px;}
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .tab-active { border-bottom: 3px solid #3b82f6; color: #2563eb; font-weight: bold; }
+        .tab-inactive { color: #64748b; hover:text-slate-800; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-800 bg-slate-100">
+
+    <div id="app-container" class="w-full max-w-xl relative min-h-[600px]">
+        
+        <!-- HEADER -->
+        <header class="flex justify-between items-center mb-6 px-2">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    🇨🇳 ທົດສອບຄຳສັບຈີນ
+                    <span class="text-xs bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full">V13</span>
+                </h1>
+                <p class="text-sm text-slate-500">HSK 1 & 2 (300 ຄຳ) + Editor</p>
+            </div>
+            <button onclick="app.toggleEditor()" class="p-2.5 bg-white rounded-full shadow-sm hover:shadow-md transition text-slate-600 border border-slate-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
+            </button>
+        </header>
+
+        <!-- VIEW: HOME (Level Selection) -->
+        <div id="view-home" class="view-section fade-in">
+            <div class="card p-6 space-y-6 border border-slate-200">
+                <h2 class="text-xl font-bold text-center text-slate-700">ເລືອກລະດັບທີ່ຕ້ອງການທົດສອບ</h2>
+                
+                <div class="space-y-3">
+                    <label class="flex items-center p-4 border-2 border-transparent hover:border-blue-100 rounded-xl cursor-pointer bg-white shadow-sm hover:shadow-md transition group">
+                        <input type="checkbox" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 level-select" value="hsk1" checked>
+                        <div class="ml-4 flex-1">
+                            <span class="block font-bold text-lg group-hover:text-blue-600 transition">ລະດັບ 1 (HSK 1)</span>
+                            <span class="text-sm text-slate-500">ຄຳສັບພື້ນຖານ 150 ຄຳ</span>
+                        </div>
+                        <span class="text-2xl opacity-20 group-hover:opacity-100 transition">🌱</span>
+                    </label>
+
+                    <label class="flex items-center p-4 border-2 border-transparent hover:border-blue-100 rounded-xl cursor-pointer bg-white shadow-sm hover:shadow-md transition group">
+                        <input type="checkbox" class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 level-select" value="hsk2">
+                        <div class="ml-4 flex-1">
+                            <span class="block font-bold text-lg group-hover:text-blue-600 transition">ລະດັບ 2 (HSK 2)</span>
+                            <span class="text-sm text-slate-500">ຄຳສັບຕໍ່ເນື່ອງ 150 ຄຳ</span>
+                        </div>
+                        <span class="text-2xl opacity-20 group-hover:opacity-100 transition">🌿</span>
+                    </label>
+
+                    <!-- Coming Soon Levels -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="flex items-center p-3 border rounded-xl cursor-not-allowed opacity-50 bg-slate-50">
+                            <input type="checkbox" class="w-4 h-4 text-slate-400 rounded" disabled>
+                            <div class="ml-3">
+                                <span class="block font-bold text-slate-500">HSK 3</span>
+                                <span class="text-[10px] bg-gray-200 px-1.5 py-0.5 rounded text-gray-500">Coming Soon</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-3 border rounded-xl cursor-not-allowed opacity-50 bg-slate-50">
+                            <input type="checkbox" class="w-4 h-4 text-slate-400 rounded" disabled>
+                            <div class="ml-3">
+                                <span class="block font-bold text-slate-500">HSK 4</span>
+                                <span class="text-[10px] bg-gray-200 px-1.5 py-0.5 rounded text-gray-500">Coming Soon</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button onclick="app.openEditor()" class="flex-1 py-3 bg-white border-2 border-slate-200 text-slate-700 font-bold rounded-xl hover:bg-slate-50 hover:border-slate-300 transition">
+                        📚 ຄັງຄຳສັບ
+                    </button>
+                    <button onclick="app.goToSettings()" class="flex-[2] py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition transform active:scale-[0.98]">
+                        ໄປໜ້າຕັ້ງຄ່າ →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: SETTINGS -->
+        <div id="view-settings" class="view-section hidden fade-in">
+            <div class="card p-6 relative">
+                <button onclick="app.goHome()" class="absolute top-6 left-6 p-2 -ml-2 hover:bg-slate-100 rounded-full text-slate-500"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+                
+                <h2 class="text-xl font-bold text-center mb-8">ຕັ້ງຄ່າການທົດສອບ</h2>
+
+                <div class="space-y-6">
+                    <!-- Question Count -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">ຈຳນວນຄຳຖາມ:</label>
+                        <div class="grid grid-cols-4 gap-2 mb-2">
+                            <button onclick="app.setCount(10)" class="count-btn p-2 border rounded-lg hover:bg-blue-50 transition text-sm font-medium bg-blue-600 text-white shadow-md">10</button>
+                            <button onclick="app.setCount(25)" class="count-btn p-2 border rounded-lg hover:bg-blue-50 transition text-sm font-medium">25</button>
+                            <button onclick="app.setCount(50)" class="count-btn p-2 border rounded-lg hover:bg-blue-50 transition text-sm font-medium">50</button>
+                            <button onclick="app.setCount('all')" class="count-btn p-2 border rounded-lg hover:bg-blue-50 transition text-sm font-medium">ທັງໝົດ</button>
+                        </div>
+                        <p class="text-xs text-slate-500 text-right">ມີຄຳສັບທັງໝົດ: <span id="total-selected-vocab">0</span> ຄຳ</p>
+                    </div>
+
+                    <!-- Time Limit (NEW) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">ຈັບເວລາ (ຕໍ່ຮອບ):</label>
+                        <select id="time-limit" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-blue-500">
+                            <option value="0">⛔ ບໍ່ຈຳກັດເວລາ</option>
+                            <option value="60">1 ນາທີ (Speed Run)</option>
+                            <option value="180">3 ນາທີ</option>
+                            <option value="300">5 ນາທີ</option>
+                            <option value="600">10 ນາທີ</option>
+                        </select>
+                    </div>
+
+                    <!-- Question Type -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">ຮູບແບບຄຳຖາມ:</label>
+                        <select id="question-type" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:border-blue-500">
+                            <option value="hanzi">🇨🇳 ອັກສອນຈີນ (Hanzi)</option>
+                            <option value="pinyin">🔤 ພິນອິນ (Pinyin)</option>
+                            <option value="lao">🇱🇦 ພາສາລາວ (Meaning)</option>
+                        </select>
+                    </div>
+
+                    <button onclick="app.startQuiz()" class="w-full py-4 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl shadow-lg shadow-green-200 transition transform active:scale-[0.98] mt-6 flex justify-center items-center gap-2">
+                        <span>ເລີ່ມຕົ້ນທົດສອບ</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" /></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: QUIZ -->
+        <div id="view-quiz" class="view-section hidden fade-in">
+            <div class="card p-6 text-center relative min-h-[500px] flex flex-col">
+                <!-- Top Bar -->
+                <div class="flex justify-between items-center text-sm mb-6 bg-slate-50 p-2 rounded-lg">
+                    <span id="progress-display" class="font-mono text-slate-600">1 / 10</span>
+                    
+                    <!-- Timer Display -->
+                    <div id="timer-display" class="font-mono font-bold text-slate-700 flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span>00:00</span>
+                    </div>
+
+                    <button onclick="app.quitQuiz()" class="text-red-500 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition">
+                        ອອກ ✕
+                    </button>
+                </div>
+
+                <!-- Question Area -->
+                <div class="flex-1 flex flex-col justify-center mb-6">
+                    <div class="relative">
+                        <div id="quiz-question" class="text-6xl md:text-7xl font-extrabold text-slate-800 mb-2 chinese-font">
+                            <!-- Question -->
+                        </div>
+                        <!-- Speak Button in Quiz -->
+                        <button onclick="app.speakCurrentQuestion()" class="absolute top-1/2 -right-4 -translate-y-1/2 translate-x-full p-2 text-slate-400 hover:text-blue-500 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                        </button>
+                    </div>
+                    <p id="quiz-subtext" class="text-lg text-slate-500 h-6 mt-2"></p>
+                </div>
+
+                <!-- Choices -->
+                <div id="choices-container" class="grid gap-3">
+                    <!-- Choices injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: RESULTS (Updated) -->
+        <div id="view-results" class="view-section hidden fade-in">
+            <div class="card overflow-hidden">
+                <div class="p-6 text-center bg-slate-50 border-b">
+                    <h2 class="text-2xl font-bold text-slate-800">ຜົນການທົດສອບ</h2>
+                    <p class="text-slate-500 text-sm mb-4">ສະຫຼຸບຄະແນນຂອງທ່ານ</p>
+
+                    <div class="flex justify-center items-center gap-8 mb-4">
+                        <div class="relative w-32 h-32">
+                            <canvas id="scoreChart"></canvas>
+                            <div class="absolute inset-0 flex items-center justify-center flex-col">
+                                <span class="text-2xl font-bold text-slate-800" id="score-percent">0%</span>
+                            </div>
+                        </div>
+                        <div class="text-left space-y-1">
+                            <div class="text-3xl font-extrabold text-blue-600" id="final-grade">A</div>
+                            <div class="text-xs text-slate-400">GRADE</div>
+                            <div class="text-sm text-slate-600">ໃຊ້ເວລາ: <span id="final-time" class="font-mono font-bold">00:00</span></div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center gap-4 text-sm font-bold">
+                        <div class="bg-green-100 text-green-700 px-4 py-2 rounded-lg">ຖືກ: <span id="score-correct">0</span></div>
+                        <div class="bg-red-100 text-red-600 px-4 py-2 rounded-lg">ຜິດ: <span id="score-incorrect">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Tabs for Details -->
+                <div class="flex border-b text-sm font-medium">
+                    <button onclick="app.switchResultTab('incorrect')" id="tab-incorrect" class="flex-1 py-3 text-red-500 border-b-2 border-red-500 bg-red-50/50 transition">ຄຳທີ່ຕອບຜິດ</button>
+                    <button onclick="app.switchResultTab('correct')" id="tab-correct" class="flex-1 py-3 text-slate-500 hover:text-green-600 transition">ຄຳທີ່ຕອບຖືກ</button>
+                </div>
+
+                <!-- Details List -->
+                <div id="results-list" class="h-64 overflow-y-auto custom-scrollbar p-0 bg-white">
+                    <!-- List Items -->
+                </div>
+
+                <div class="p-4 bg-slate-50 border-t grid grid-cols-2 gap-3">
+                    <button onclick="app.restartQuiz()" class="py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition shadow-md">
+                        ↻ ທົດສອບໃໝ່
+                    </button>
+                    <button onclick="app.goHome()" class="py-3 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl hover:bg-slate-100 transition">
+                        🏠 ໜ້າຫຼັກ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW: EDITOR -->
+        <div id="view-editor" class="view-section hidden h-[80vh]">
+            <div class="card h-full flex flex-col">
+                <div class="p-4 border-b flex justify-between items-center bg-slate-50 rounded-t-xl">
+                    <h2 class="text-lg font-bold">🗂️ ຄັງຄຳສັບ</h2>
+                    <button onclick="app.goHome()" class="text-slate-400 hover:text-slate-800">✕</button>
+                </div>
+                
+                <div class="p-4 space-y-3 border-b">
+                    <div class="flex gap-2">
+                        <input type="text" id="editor-search" placeholder="ຄົ້ນຫາ..." class="flex-1 p-2 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <select id="editor-filter" class="p-2 border rounded-lg text-sm bg-white">
+                            <option value="all">ທັງໝົດ</option>
+                            <option value="hsk1">HSK 1</option>
+                            <option value="hsk2">HSK 2</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                    <button onclick="app.showAddWordModal()" class="w-full py-2.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-lg text-sm shadow-sm transition">
+                        + ເພີ່ມຄຳສັບໃໝ່
+                    </button>
+                </div>
+
+                <div id="vocab-list" class="flex-1 overflow-y-auto custom-scrollbar">
+                    <!-- Vocab items -->
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL: QUIZ FEEDBACK -->
+    <div id="feedback-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl modal-content transform scale-100 transition-all">
+            <div id="fb-icon" class="text-6xl mb-4 animate-bounce"></div>
+            <h3 id="fb-title" class="text-3xl font-black mb-2 tracking-tight"></h3>
+            
+            <div class="bg-slate-50 p-5 rounded-xl mb-6 text-left border border-slate-100 shadow-inner">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-4xl font-bold text-slate-800 chinese-font" id="fb-hanzi"></span>
+                    <button id="fb-speak-btn" class="text-blue-500 hover:text-blue-700 bg-blue-50 p-2 rounded-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                    </button>
+                </div>
+                <p class="text-lg text-blue-600 font-mono mb-1" id="fb-pinyin"></p>
+                <p class="text-slate-700 text-lg font-medium border-t border-slate-200 pt-2" id="fb-lao"></p>
+                
+                <div id="fb-user-ans-container" class="mt-3 p-2 bg-red-50 text-red-600 rounded-lg text-sm hidden">
+                    ຂອງທ່ານ: <span id="fb-user-ans" class="font-bold"></span>
+                </div>
+            </div>
+
+            <button id="fb-next-btn" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition shadow-lg shadow-blue-200">
+                ໄປຕໍ່ (Next)
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD WORD -->
+    <div id="word-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-6 modal-content shadow-2xl">
+            <h3 class="text-xl font-bold mb-4 text-slate-800">ເພີ່ມຄຳສັບ</h3>
+            <form id="word-form" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">ອັກສອນຈີນ (Hanzi)</label>
+                    <input type="text" id="wm-hanzi" class="w-full p-3 border border-slate-300 rounded-xl font-bold text-lg focus:ring-2 focus:ring-blue-500 outline-none" required placeholder="你好">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">Pinyin</label>
+                    <input type="text" id="wm-pinyin" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" required placeholder="nǐ hǎo">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wide">ຄຳແປ (Lao)</label>
+                    <input type="text" id="wm-lao" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none" required placeholder="ສະບາຍດີ">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="document.getElementById('word-modal').classList.add('hidden')" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">ຍົກເລີກ</button>
+                    <button type="submit" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition">ບັນທຶກ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const baseVocab = {
+            hsk1: [
+                {id:1, hanzi:"爱", pinyin:"ài", lao:"ຮັກ, ມັກ"}, {id:2, hanzi:"八", pinyin:"bā", lao:"ແປດ"}, {id:3, hanzi:"爸爸", pinyin:"bàba", lao:"ພໍ່"}, {id:4, hanzi:"杯子", pinyin:"bēizi", lao:"ຈອກ"}, {id:5, hanzi:"北京", pinyin:"Běijīng", lao:"ປັກກິ່ງ"},
+                {id:6, hanzi:"本", pinyin:"běn", lao:"ຫົວ (ລັກສະນະນາມ)"}, {id:7, hanzi:"不客气", pinyin:"bú kèqi", lao:"ບໍ່ເປັນຫຍັງ"}, {id:8, hanzi:"不", pinyin:"bù", lao:"ບໍ່"}, {id:9, hanzi:"菜", pinyin:"cài", lao:"ອາຫານ, ຜັກ"}, {id:10, hanzi:"茶", pinyin:"chá", lao:"ນໍ້າຊາ"},
+                {id:11, hanzi:"吃", pinyin:"chī", lao:"ກິນ"}, {id:12, hanzi:"出租车", pinyin:"chūzūchē", lao:"ລົດແທັກຊີ"}, {id:13, hanzi:"打电话", pinyin:"dǎ diànhuà", lao:"ໂທຫາ"}, {id:14, hanzi:"大", pinyin:"dà", lao:"ໃຫຍ່"}, {id:15, hanzi:"的", pinyin:"de", lao:"ຂອງ"},
+                {id:16, hanzi:"点", pinyin:"diǎn", lao:"ໂມງ"}, {id:17, hanzi:"电脑", pinyin:"diànnǎo", lao:"ຄອມພິວເຕີ"}, {id:18, hanzi:"电视", pinyin:"diànshì", lao:"ໂທລະທັດ"}, {id:19, hanzi:"电影", pinyin:"diànyǐng", lao:"ໜັງ"}, {id:20, hanzi:"东西", pinyin:"dōngxi", lao:"ສິ່ງຂອງ"},
+                {id:21, hanzi:"都", pinyin:"dōu", lao:"ໝົດ, ທຸກຄົນ"}, {id:22, hanzi:"读", pinyin:"dú", lao:"ອ່ານ"}, {id:23, hanzi:"对不起", pinyin:"duìbuqǐ", lao:"ຂໍໂທດ"}, {id:24, hanzi:"多", pinyin:"duō", lao:"ຫຼາຍ"}, {id:25, hanzi:"多少", pinyin:"duōshao", lao:"ເທົ່າໃດ"},
+                {id:26, hanzi:"儿子", pinyin:"érzi", lao:"ລູກຊາຍ"}, {id:27, hanzi:"二", pinyin:"èr", lao:"ສອງ"}, {id:28, hanzi:"饭店", pinyin:"fàndiàn", lao:"ຮ້ານອາຫານ"}, {id:29, hanzi:"飞机", pinyin:"fēijī", lao:"ຍົນ"}, {id:30, hanzi:"分钟", pinyin:"fēnzhōng", lao:"ນາທີ"},
+                {id:31, hanzi:"高兴", pinyin:"gāoxìng", lao:"ດີໃຈ"}, {id:32, hanzi:"个", pinyin:"gè", lao:"ອັນ"}, {id:33, hanzi:"工作", pinyin:"gōngzuò", lao:"ວຽກ"}, {id:34, hanzi:"狗", pinyin:"gǒu", lao:"ໝາ"}, {id:35, hanzi:"汉语", pinyin:"Hànyǔ", lao:"ພາສາຈີນ"},
+                {id:36, hanzi:"好", pinyin:"hǎo", lao:"ດີ"}, {id:37, hanzi:"喝", pinyin:"hē", lao:"ດື່ມ"}, {id:38, hanzi:"和", pinyin:"hé", lao:"ແລະ, ກັບ"}, {id:39, hanzi:"很", pinyin:"hěn", lao:"ຫຼາຍ"}, {id:40, hanzi:"后面", pinyin:"hòumiàn", lao:"ທາງຫຼັງ"},
+                {id:41, hanzi:"回", pinyin:"huí", lao:"ກັບ"}, {id:42, hanzi:"会", pinyin:"huì", lao:"ເປັນ, ສາມາດ"}, {id:43, hanzi:"火车站", pinyin:"huǒchēzhàn", lao:"ສະຖານີລົດໄຟ"}, {id:44, hanzi:"几", pinyin:"jǐ", lao:"ຈັກ"}, {id:45, hanzi:"家", pinyin:"jiā", lao:"ເຮືອນ"},
+                {id:46, hanzi:"叫", pinyin:"jiào", lao:"ຊື່, ເອີ້ນ"}, {id:47, hanzi:"今天", pinyin:"jīntiān", lao:"ມື້ນີ້"}, {id:48, hanzi:"九", pinyin:"jiǔ", lao:"ເກົ້າ"}, {id:49, hanzi:"开", pinyin:"kāi", lao:"ເປີດ, ຂັບ"}, {id:50, hanzi:"看", pinyin:"kàn", lao:"ເບິ່ງ"},
+                {id:51, hanzi:"看见", pinyin:"kànjiàn", lao:"ເຫັນ"}, {id:52, hanzi:"块", pinyin:"kuài", lao:"ກ້ອນ, ຢວນ"}, {id:53, hanzi:"来", pinyin:"lái", lao:"ມາ"}, {id:54, hanzi:"老师", pinyin:"lǎoshī", lao:"ອາຈານ"}, {id:55, hanzi:"了", pinyin:"le", lao:"ແລ້ວ"},
+                {id:56, hanzi:"冷", pinyin:"lěng", lao:"ໜາວ"}, {id:57, hanzi:"里", pinyin:"lǐ", lao:"ໃນ"}, {id:58, hanzi:"零", pinyin:"líng", lao:"ສູນ"}, {id:59, hanzi:"六", pinyin:"liù", lao:"ຫົກ"}, {id:60, hanzi:"妈妈", pinyin:"māma", lao:"ແມ່"},
+                {id:61, hanzi:"吗", pinyin:"ma", lao:"ບໍ"}, {id:62, hanzi:"买", pinyin:"mǎi", lao:"ຊື້"}, {id:63, hanzi:"猫", pinyin:"māo", lao:"ແມວ"}, {id:64, hanzi:"没", pinyin:"méi", lao:"ບໍ່"}, {id:65, hanzi:"没关系", pinyin:"méiguānxi", lao:"ບໍ່ເປັນຫຍັງ"},
+                {id:66, hanzi:"米饭", pinyin:"mǐfàn", lao:"ເຂົ້າສວຍ"}, {id:67, hanzi:"明天", pinyin:"míngtiān", lao:"ມື້ອື່ນ"}, {id:68, hanzi:"名字", pinyin:"míngzi", lao:"ຊື່"}, {id:69, hanzi:"哪", pinyin:"nǎ", lao:"ໃດ"}, {id:70, hanzi:"哪儿", pinyin:"nǎr", lao:"ໃສ"},
+                {id:71, hanzi:"那", pinyin:"nà", lao:"ນັ້ນ"}, {id:72, hanzi:"呢", pinyin:"ne", lao:"ເດ, ລະ"}, {id:73, hanzi:"能", pinyin:"néng", lao:"ສາມາດ"}, {id:74, hanzi:"你", pinyin:"nǐ", lao:"ເຈົ້າ"}, {id:75, hanzi:"年", pinyin:"nián", lao:"ປີ"},
+                {id:76, hanzi:"女儿", pinyin:"nǚ'ér", lao:"ລູກສາວ"}, {id:77, hanzi:"朋友", pinyin:"péngyou", lao:"ໝູ່"}, {id:78, hanzi:"漂亮", pinyin:"piàoliang", lao:"ງາມ"}, {id:79, hanzi:"苹果", pinyin:"píngguǒ", lao:"ໝາກແອັບເປີ້ນ"}, {id:80, hanzi:"七", pinyin:"qī", lao:"ເຈັດ"},
+                {id:81, hanzi:"钱", pinyin:"qián", lao:"ເງິນ"}, {id:82, hanzi:"前面", pinyin:"qiánmiàn", lao:"ທາງໜ້າ"}, {id:83, hanzi:"请", pinyin:"qǐng", lao:"ເຊີນ"}, {id:84, hanzi:"去", pinyin:"qù", lao:"ໄປ"}, {id:85, hanzi:"热", pinyin:"rè", lao:"ຮ້ອນ"},
+                {id:86, hanzi:"人", pinyin:"rén", lao:"ຄົນ"}, {id:87, hanzi:"认识", pinyin:"rènshi", lao:"ຮູ້ຈັກ"}, {id:88, hanzi:"三", pinyin:"sān", lao:"ສາມ"}, {id:89, hanzi:"商店", pinyin:"shāngdiàn", lao:"ຮ້ານຄ້າ"}, {id:90, hanzi:"上", pinyin:"shàng", lao:"ເທິງ"},
+                {id:91, hanzi:"上午", pinyin:"shàngwǔ", lao:"ຕອນເຊົ້າ"}, {id:92, hanzi:"少", pinyin:"shǎo", lao:"ໜ້ອຍ"}, {id:93, hanzi:"谁", pinyin:"shéi", lao:"ໃຜ"}, {id:94, hanzi:"什么", pinyin:"shénme", lao:"ຫຍັງ"}, {id:95, hanzi:"十", pinyin:"shí", lao:"ສິບ"},
+                {id:96, hanzi:"时候", pinyin:"shíhou", lao:"ເວລາ"}, {id:97, hanzi:"是", pinyin:"shì", lao:"ແມ່ນ"}, {id:98, hanzi:"书", pinyin:"shū", lao:"ປຶ້ມ"}, {id:99, hanzi:"水", pinyin:"shuǐ", lao:"ນໍ້າ"}, {id:100, hanzi:"水果", pinyin:"shuǐguǒ", lao:"ໝາກໄມ້"},
+                {id:101, hanzi:"睡觉", pinyin:"shuìjiào", lao:"ນອນ"}, {id:102, hanzi:"说话", pinyin:"shuōhuà", lao:"ເວົ້າ"}, {id:103, hanzi:"四", pinyin:"sì", lao:"ສີ່"}, {id:104, hanzi:"岁", pinyin:"suì", lao:"ປີ (ອາຍຸ)"}, {id:105, hanzi:"他", pinyin:"tā", lao:"ລາວ (ຊາຍ)"},
+                {id:106, hanzi:"她", pinyin:"tā", lao:"ລາວ (ຍິງ)"}, {id:107, hanzi:"太", pinyin:"tài", lao:"ໂພດ, ຫຼາຍ"}, {id:108, hanzi:"天气", pinyin:"tiānqì", lao:"ອາກາດ"}, {id:109, hanzi:"听", pinyin:"tīng", lao:"ຟັງ"}, {id:110, hanzi:"同学", pinyin:"tóngxué", lao:"ໝູ່ຮ່ວມຫ້ອງ"},
+                {id:111, hanzi:"喂", pinyin:"wèi", lao:"ອາໂລ"}, {id:112, hanzi:"我", pinyin:"wǒ", lao:"ຂ້ອຍ"}, {id:113, hanzi:"我们", pinyin:"wǒmen", lao:"ພວກເຮົາ"}, {id:114, hanzi:"五", pinyin:"wǔ", lao:"ຫ້າ"}, {id:115, hanzi:"喜欢", pinyin:"xǐhuan", lao:"ມັກ"},
+                {id:116, hanzi:"下", pinyin:"xià", lao:"ລຸ່ມ, ລົງ"}, {id:117, hanzi:"下午", pinyin:"xiàwǔ", lao:"ຕອນບ່າຍ"}, {id:118, hanzi:"下雨", pinyin:"xiàyǔ", lao:"ຝົນຕົກ"}, {id:119, hanzi:"先生", pinyin:"xiānsheng", lao:"ທ່ານ (ຊາຍ)"}, {id:120, hanzi:"现在", pinyin:"xiànzài", lao:"ດຽວນີ້"},
+                {id:121, hanzi:"想", pinyin:"xiǎng", lao:"ຢາກ, ຄິດ"}, {id:122, hanzi:"小", pinyin:"xiǎo", lao:"ນ້ອຍ"}, {id:123, hanzi:"小姐", pinyin:"xiǎojiě", lao:"ນາງ, ນາງສາວ"}, {id:124, hanzi:"些", pinyin:"xiē", lao:"ຈຳນວນໜຶ່ງ"}, {id:125, hanzi:"写", pinyin:"xiě", lao:"ຂຽນ"},
+                {id:126, hanzi:"谢谢", pinyin:"xièxie", lao:"ຂອບໃຈ"}, {id:127, hanzi:"星期", pinyin:"xīngqī", lao:"ອາທິດ"}, {id:128, hanzi:"学生", pinyin:"xuésheng", lao:"ນັກຮຽນ"}, {id:129, hanzi:"学习", pinyin:"xuéxí", lao:"ຮຽນ"}, {id:130, hanzi:"学校", pinyin:"xuéxiào", lao:"ໂຮງຮຽນ"},
+                {id:131, hanzi:"一", pinyin:"yī", lao:"ໜຶ່ງ"}, {id:132, hanzi:"衣服", pinyin:"yīfu", lao:"ເຄື່ອງນຸ່ງ"}, {id:133, hanzi:"医生", pinyin:"yīshēng", lao:"ໝໍ"}, {id:134, hanzi:"医院", pinyin:"yīyuàn", lao:"ໂຮງໝໍ"}, {id:135, hanzi:"椅子", pinyin:"yǐzi", lao:"ຕັ່ງ"},
+                {id:136, hanzi:"有", pinyin:"yǒu", lao:"ມີ"}, {id:137, hanzi:"月", pinyin:"yuè", lao:"ເດືອນ"}, {id:138, hanzi:"在", pinyin:"zài", lao:"ຢູ່"}, {id:139, hanzi:"再见", pinyin:"zàijiàn", lao:"ລາກ່ອນ"}, {id:140, hanzi:"怎么", pinyin:"zěnme", lao:"ແນວໃດ"},
+                {id:141, hanzi:"怎么样", pinyin:"zěnmeyàng", lao:"ເປັນແນວໃດ"}, {id:142, hanzi:"这", pinyin:"zhè", lao:"ນີ້"}, {id:143, hanzi:"中国", pinyin:"Zhōngguó", lao:"ປະເທດຈີນ"}, {id:144, hanzi:"中午", pinyin:"zhōngwǔ", lao:"ຕອນທ່ຽງ"}, {id:145, hanzi:"住", pinyin:"zhù", lao:"ອາໄສ"},
+                {id:146, hanzi:"桌子", pinyin:"zhuōzi", lao:"ໂຕະ"}, {id:147, hanzi:"字", pinyin:"zì", lao:"ຕົວໜັງສື"}, {id:148, hanzi:"昨天", pinyin:"zuótiān", lao:"ມື້ວານ"}, {id:149, hanzi:"坐", pinyin:"zuò", lao:"ນັ່ງ"}, {id:150, hanzi:"做", pinyin:"zuò", lao:"ເຮັດ"}
+            ],
+            hsk2: [
+                {id:201, hanzi:"吧", pinyin:"ba", lao:"ເດີ, ເນາະ"}, {id:202, hanzi:"白", pinyin:"bái", lao:"ຂາວ"}, {id:203, hanzi:"百", pinyin:"bǎi", lao:"ຮ້ອຍ"}, {id:204, hanzi:"帮助", pinyin:"bāngzhù", lao:"ຊ່ວຍເຫຼືອ"}, {id:205, hanzi:"报纸", pinyin:"bàozhǐ", lao:"ໜັງສືພິມ"},
+                {id:206, hanzi:"比", pinyin:"bǐ", lao:"ກວ່າ, ທຽບ"}, {id:207, hanzi:"别", pinyin:"bié", lao:"ຢ່າ"}, {id:208, hanzi:"长", pinyin:"cháng", lao:"ຍາວ"}, {id:209, hanzi:"唱歌", pinyin:"chàng gē", lao:"ຮ້ອງເພງ"}, {id:210, hanzi:"出", pinyin:"chū", lao:"ອອກ"},
+                {id:211, hanzi:"穿", pinyin:"chuān", lao:"ນຸ່ງ, ໃສ່"}, {id:212, hanzi:"船", pinyin:"chuán", lao:"ເຮືອ"}, {id:213, hanzi:"次", pinyin:"cì", lao:"ເທື່ອ, ຄັ້ງ"}, {id:214, hanzi:"从", pinyin:"cóng", lao:"ຈາກ"}, {id:215, hanzi:"错", pinyin:"cuò", lao:"ຜິດ"},
+                {id:216, hanzi:"打篮球", pinyin:"dǎ lánqiú", lao:"ຫຼິ້ນບານບ້ວງ"}, {id:217, hanzi:"大家", pinyin:"dàjiā", lao:"ທຸກຄົນ"}, {id:218, hanzi:"但是", pinyin:"dànshì", lao:"ແຕ່ວ່າ"}, {id:219, hanzi:"到", pinyin:"dào", lao:"ຮອດ, ເຖິງ"}, {id:220, hanzi:"得", pinyin:"de", lao:"ໄດ້ (ຄຳຊ່ວຍ)"},
+                {id:221, hanzi:"等", pinyin:"děng", lao:"ຖ້າ, ລໍຖ້າ"}, {id:222, hanzi:"弟弟", pinyin:"dìdi", lao:"ນ້ອງຊາຍ"}, {id:223, hanzi:"第一", pinyin:"dì yī", lao:"ທີໜຶ່ງ, ທຳອິດ"}, {id:224, hanzi:"懂", pinyin:"dǒng", lao:"ເຂົ້າໃຈ"}, {id:225, hanzi:"对", pinyin:"duì", lao:"ຖືກ, ຕໍ່ກັບ"},
+                {id:226, hanzi:"房间", pinyin:"fángjiān", lao:"ຫ້ອງ"}, {id:227, hanzi:"非常", pinyin:"fēicháng", lao:"ຫຼາຍໆ"}, {id:228, hanzi:"服务员", pinyin:"fúwùyuán", lao:"ພະນັກງານເສີບ"}, {id:229, hanzi:"高", pinyin:"gāo", lao:"ສູງ"}, {id:230, hanzi:"告诉", pinyin:"gàosu", lao:"ບອກ"},
+                {id:231, hanzi:"哥哥", pinyin:"gēge", lao:"ອ້າຍ"}, {id:232, hanzi:"给", pinyin:"gěi", lao:"ໃຫ້"}, {id:233, hanzi:"公共汽车", pinyin:"gōnggòng qìchē", lao:"ລົດເມ"}, {id:234, hanzi:"公斤", pinyin:"gōngjīn", lao:"ກິໂລ"}, {id:235, hanzi:"公司", pinyin:"gōngsī", lao:"ບໍລິສັດ"},
+                {id:236, hanzi:"贵", pinyin:"guì", lao:"ແພງ"}, {id:237, hanzi:"过", pinyin:"guò", lao:"ຜ່ານ, ເຄີຍ"}, {id:238, hanzi:"还", pinyin:"hái", lao:"ຍັງ, ອີກ"}, {id:239, hanzi:"孩子", pinyin:"háizi", lao:"ເດັກນ້ອຍ"}, {id:240, hanzi:"好吃", pinyin:"hǎochī", lao:"ແຊບ"},
+                {id:241, hanzi:"黑", pinyin:"hēi", lao:"ດຳ"}, {id:242, hanzi:"红", pinyin:"hóng", lao:"ແດງ"}, {id:243, hanzi:"欢迎", pinyin:"huānyíng", lao:"ຍິນດີຕ້ອນຮັບ"}, {id:244, hanzi:"回答", pinyin:"huídá", lao:"ຕອບ"}, {id:245, hanzi:"机场", pinyin:"jīchǎng", lao:"ເດີ່ນບິນ"},
+                {id:246, hanzi:"鸡蛋", pinyin:"jīdàn", lao:"ໄຂ່"}, {id:247, hanzi:"件", pinyin:"jiàn", lao:"ຜືນ, ໂຕ"}, {id:248, hanzi:"教室", pinyin:"jiàoshì", lao:"ຫ້ອງຮຽນ"}, {id:249, hanzi:"姐姐", pinyin:"jiějie", lao:"ເອື້ອຍ"}, {id:250, hanzi:"介绍", pinyin:"jièshào", lao:"ແນະນຳ"},
+                {id:251, hanzi:"进", pinyin:"jìn", lao:"ເຂົ້າ"}, {id:252, hanzi:"近", pinyin:"jìn", lao:"ໃກ້"}, {id:253, hanzi:"就", pinyin:"jiù", lao:"ກໍ"}, {id:254, hanzi:"觉得", pinyin:"juéde", lao:"ຮູ້ສຶກວ່າ"}, {id:255, hanzi:"咖啡", pinyin:"kāfēi", lao:"ກາເຟ"},
+                {id:256, hanzi:"开始", pinyin:"kāishǐ", lao:"ເລີ່ມຕົ້ນ"}, {id:257, hanzi:"考试", pinyin:"kǎoshì", lao:"ສອບເສັງ"}, {id:258, hanzi:"可能", pinyin:"kěnéng", lao:"ອາດຈະ"}, {id:259, hanzi:"可以", pinyin:"kěyǐ", lao:"ໄດ້"}, {id:260, hanzi:"课", pinyin:"kè", lao:"ບົດຮຽນ"},
+                {id:261, hanzi:"快", pinyin:"kuài", lao:"ໄວ"}, {id:262, hanzi:"快乐", pinyin:"kuàilè", lao:"ມີຄວາມສຸກ"}, {id:263, hanzi:"累", pinyin:"lèi", lao:"ເມື່ອຍ"}, {id:264, hanzi:"离", pinyin:"lí", lao:"ຫ່າງຈາກ"}, {id:265, hanzi:"两", pinyin:"liǎng", lao:"ສອງ"},
+                {id:266, hanzi:"路", pinyin:"lù", lao:"ທາງ"}, {id:267, hanzi:"旅游", pinyin:"lǚyóu", lao:"ທ່ອງທ່ຽວ"}, {id:268, hanzi:"卖", pinyin:"mài", lao:"ຂາຍ"}, {id:269, hanzi:"慢", pinyin:"màn", lao:"ຊ້າ"}, {id:270, hanzi:"忙", pinyin:"máng", lao:"ຄາວຽກ"},
+                {id:271, hanzi:"每", pinyin:"měi", lao:"ທຸກໆ"}, {id:272, hanzi:"妹妹", pinyin:"mèimei", lao:"ນ້ອງສາວ"}, {id:273, hanzi:"门", pinyin:"mén", lao:"ປະຕູ"}, {id:274, hanzi:"男人", pinyin:"nánrén", lao:"ຜູ້ຊາຍ"}, {id:275, hanzi:"您", pinyin:"nín", lao:"ທ່ານ"},
+                {id:276, hanzi:"牛奶", pinyin:"niúnǎi", lao:"ນົມ"}, {id:277, hanzi:"女人", pinyin:"nǚrén", lao:"ຜູ້ຍິງ"}, {id:278, hanzi:"旁边", pinyin:"pángbiān", lao:"ຂ້າງໆ"}, {id:279, hanzi:"跑步", pinyin:"pǎobù", lao:"ແລ່ນ"}, {id:280, hanzi:"便宜", pinyin:"piányi", lao:"ລາຄາຖືກ"},
+                {id:281, hanzi:"票", pinyin:"piào", lao:"ປີ້"}, {id:282, hanzi:"妻子", pinyin:"qīzi", lao:"ເມຍ"}, {id:283, hanzi:"起床", pinyin:"qǐchuáng", lao:"ຕື່ນນອນ"}, {id:284, hanzi:"千", pinyin:"qiān", lao:"ພັນ"}, {id:285, hanzi:"晴", pinyin:"qíng", lao:"ແຈ້ງ"},
+                {id:286, hanzi:"去年", pinyin:"qùnián", lao:"ປີກາຍ"}, {id:287, hanzi:"让", pinyin:"ràng", lao:"ໃຫ້ (ອະນຸຍາດ)"}, {id:288, hanzi:"上班", pinyin:"shàngbān", lao:"ເຂົ້າວຽກ"}, {id:289, hanzi:"身体", pinyin:"shēntǐ", lao:"ຮ່າງກາຍ"}, {id:290, hanzi:"生病", pinyin:"shēngbìng", lao:"ເຈັບປ່ວຍ"},
+                {id:291, hanzi:"生日", pinyin:"shēngrì", lao:"ວັນເກີດ"}, {id:292, hanzi:"时间", pinyin:"shíjiān", lao:"ເວລາ"}, {id:293, hanzi:"事情", pinyin:"shìqing", lao:"ເລື່ອງ"}, {id:294, hanzi:"手表", pinyin:"shǒubiǎo", lao:"ໂມງແຂນ"}, {id:295, hanzi:"手机", pinyin:"shǒujī", lao:"ມືຖື"},
+                {id:296, hanzi:"送", pinyin:"sòng", lao:"ສົ່ງ, ມອບ"}, {id:297, hanzi:"所以", pinyin:"suǒyǐ", lao:"ດັ່ງນັ້ນ"}, {id:298, hanzi:"它", pinyin:"tā", lao:"ມັນ"}, {id:299, hanzi:"踢足球", pinyin:"tī zúqiú", lao:"ເຕະບານ"}, {id:300, hanzi:"题", pinyin:"tí", lao:"ຫົວຂໍ້"},
+                {id:301, hanzi:"跳舞", pinyin:"tiàowǔ", lao:"ເຕັ້ນ"}, {id:302, hanzi:"外", pinyin:"wài", lao:"ນອກ"}, {id:303, hanzi:"完", pinyin:"wán", lao:"ຈົບ, ແລ້ວ"}, {id:304, hanzi:"玩", pinyin:"wán", lao:"ຫຼິ້ນ"}, {id:305, hanzi:"晚上", pinyin:"wǎnshang", lao:"ຕອນຄ່ຳ"},
+                {id:306, hanzi:"为什么", pinyin:"wèishénme", lao:"ເປັນຫຍັງ"}, {id:307, hanzi:"问", pinyin:"wèn", lao:"ຖາມ"}, {id:308, hanzi:"问题", pinyin:"wèntí", lao:"ບັນຫາ"}, {id:309, hanzi:"西瓜", pinyin:"xīguā", lao:"ໝາກໂມ"}, {id:310, hanzi:"希望", pinyin:"xīwàng", lao:"ຫວັງ"},
+                {id:311, hanzi:"洗", pinyin:"xǐ", lao:"ລ້າງ"}, {id:312, hanzi:"向", pinyin:"xiàng", lao:"ໄປທາງ"}, {id:313, hanzi:"小时", pinyin:"xiǎoshí", lao:"ຊົ່ວໂມງ"}, {id:314, hanzi:"笑", pinyin:"xiào", lao:"ຍິ້ມ, ຫົວ"}, {id:315, hanzi:"新", pinyin:"xīn", lao:"ໃໝ່"},
+                {id:316, hanzi:"姓", pinyin:"xìng", lao:"ນາມສະກຸນ"}, {id:317, hanzi:"休息", pinyin:"xiūxi", lao:"ພັກຜ່ອນ"}, {id:318, hanzi:"雪", pinyin:"xuě", lao:"ຫິມະ"}, {id:319, hanzi:"颜色", pinyin:"yánsè", lao:"ສີ"}, {id:320, hanzi:"眼睛", pinyin:"yǎnjing", lao:"ຕາ"},
+                {id:321, hanzi:"羊肉", pinyin:"yángròu", lao:"ຊີ້ນແບ້"}, {id:322, hanzi:"药", pinyin:"yào", lao:"ຢາ"}, {id:323, hanzi:"要", pinyin:"yào", lao:"ຢາກ, ຈະ"}, {id:324, hanzi:"也", pinyin:"yě", lao:"ກໍ"}, {id:325, hanzi:"已经", pinyin:"yǐjīng", lao:"ແລ້ວ"},
+                {id:326, hanzi:"一起", pinyin:"yìqǐ", lao:"ນຳກັນ"}, {id:327, hanzi:"意思", pinyin:"yìsi", lao:"ຄວາມໝາຍ"}, {id:328, hanzi:"阴", pinyin:"yīn", lao:"ມືດຄຶ້ມ"}, {id:329, hanzi:"因为", pinyin:"yīnwèi", lao:"ຍ້ອນວ່າ"}, {id:330, hanzi:"游泳", pinyin:"yóuyǒng", lao:"ລອຍນໍ້າ"},
+                {id:331, hanzi:"右边", pinyin:"yòubian", lao:"ເບື້ອງຂວາ"}, {id:332, hanzi:"鱼", pinyin:"yú", lao:"ປາ"}, {id:333, hanzi:"元", pinyin:"yuán", lao:"ຢວນ"}, {id:334, hanzi:"远", pinyin:"yuǎn", lao:"ໄກ"}, {id:335, hanzi:"运动", pinyin:"yùndòng", lao:"ກິລາ"},
+                {id:336, hanzi:"再", pinyin:"zài", lao:"ອີກ"}, {id:337, hanzi:"早上", pinyin:"zǎoshang", lao:"ຕອນເຊົ້າ"}, {id:338, hanzi:"张", pinyin:"zhāng", lao:"ໃບ"}, {id:339, hanzi:"丈夫", pinyin:"zhàngfu", lao:"ຜົວ"}, {id:340, hanzi:"找", pinyin:"zhǎo", lao:"ຊອກ"},
+                {id:341, hanzi:"着", pinyin:"zhe", lao:"ຢູ່ (ກຳລັງ)"}, {id:342, hanzi:"真", pinyin:"zhēn", lao:"ແທ້"}, {id:343, hanzi:"正在", pinyin:"zhèngzài", lao:"ກຳລັງ"}, {id:344, hanzi:"知道", pinyin:"zhīdào", lao:"ຮູ້"}, {id:345, hanzi:"准备", pinyin:"zhǔnbèi", lao:"ກະກຽມ"},
+                {id:346, hanzi:"自行车", pinyin:"zìxíngchē", lao:"ລົດຖີບ"}, {id:347, hanzi:"走", pinyin:"zǒu", lao:"ຍ່າງ"}, {id:348, hanzi:"最", pinyin:"zuì", lao:"ທີ່ສຸດ"}, {id:349, hanzi:"左边", pinyin:"zuǒbian", lao:"ເບື້ອງຊ້າຍ"}
+            ]
+        };
+
+        // APP STATE
+        const app = {
+            data: {
+                hsk1: baseVocab.hsk1,
+                hsk2: baseVocab.hsk2,
+                custom: JSON.parse(localStorage.getItem('customVocab')) || []
+            },
+            settings: {
+                levels: ['hsk1'], 
+                questionCount: 10,
+                questionType: 'hanzi',
+                timeLimit: 0 // 0 = no limit, in seconds
+            },
+            quiz: {
+                words: [],
+                current: 0,
+                score: { correct: 0, incorrect: 0 },
+                results: [], // detailed results
+                startTime: 0,
+                timerInterval: null,
+                isFinished: false
+            },
+
+            // --- CORE FUNCTIONS ---
+            
+            init: function() {
+                this.setupLevelSelection();
+                this.updateTotalSelected();
+            },
+
+            setupLevelSelection: function() {
+                const checkboxes = document.querySelectorAll('.level-select');
+                checkboxes.forEach(cb => {
+                    cb.addEventListener('change', () => {
+                        this.updateTotalSelected();
+                    });
+                });
+            },
+
+            getCombinedVocab: function() {
+                let pool = [];
+                const checkboxes = document.querySelectorAll('.level-select:checked');
+                checkboxes.forEach(cb => {
+                    if (cb.value === 'hsk1') pool = pool.concat(this.data.hsk1.map(i => ({...i, level:'HSK1'})));
+                    if (cb.value === 'hsk2') pool = pool.concat(this.data.hsk2.map(i => ({...i, level:'HSK2'})));
+                });
+                pool = pool.concat(this.data.custom.map(i => ({...i, level:'Custom'})));
+                return pool;
+            },
+
+            updateTotalSelected: function() {
+                const pool = this.getCombinedVocab();
+                const countSpan = document.getElementById('total-selected-vocab');
+                if (countSpan) countSpan.textContent = pool.length;
+                
+                const allBtn = document.querySelector("button[onclick*='setCount(\\'all\\')']");
+                if (allBtn) allBtn.textContent = `ທັງໝົດ (${pool.length})`;
+            },
+
+            // --- NAVIGATION ---
+            
+            goToSettings: function() {
+                const checkboxes = document.querySelectorAll('.level-select:checked');
+                if (checkboxes.length === 0) {
+                    alert('ກະລຸນາເລືອກລະດັບຢ່າງໜ້ອຍ 1 ລະດັບ');
+                    return;
+                }
+                this.showView('view-settings');
+                this.updateTotalSelected();
+            },
+
+            goHome: function() {
+                this.stopTimer();
+                this.showView('view-home');
+            },
+
+            showView: function(viewId) {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+                document.getElementById(viewId).classList.remove('hidden');
+            },
+
+            // --- SETTINGS ---
+
+            setCount: function(val) {
+                this.settings.questionCount = val;
+                document.querySelectorAll('.count-btn').forEach(btn => {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md');
+                    btn.classList.add('bg-blue-50', 'text-slate-800');
+                });
+                event.target.classList.remove('bg-blue-50', 'text-slate-800');
+                event.target.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+            },
+
+            // --- QUIZ LOGIC ---
+
+            startQuiz: function() {
+                const pool = this.getCombinedVocab();
+                const qType = document.getElementById('question-type').value;
+                const tLimit = parseInt(document.getElementById('time-limit').value);
+                
+                // Shuffle
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+
+                let limit = this.settings.questionCount === 'all' ? pool.length : this.settings.questionCount;
+                if (limit > pool.length) limit = pool.length;
+
+                this.quiz.words = pool.slice(0, limit);
+                this.quiz.current = 0;
+                this.quiz.score = { correct: 0, incorrect: 0 };
+                this.quiz.results = [];
+                this.quiz.isFinished = false;
+                this.settings.questionType = qType;
+                this.settings.timeLimit = tLimit;
+
+                this.showView('view-quiz');
+                this.startTimer();
+                this.renderQuestion();
+            },
+
+            startTimer: function() {
+                this.stopTimer();
+                this.quiz.startTime = Date.now();
+                const timerDisplay = document.querySelector('#timer-display span');
+                const limit = this.settings.timeLimit;
+
+                this.quiz.timerInterval = setInterval(() => {
+                    const now = Date.now();
+                    const diff = Math.floor((now - this.quiz.startTime) / 1000);
+                    
+                    if (limit > 0) {
+                        const remaining = limit - diff;
+                        if (remaining <= 0) {
+                            this.finishQuiz(true); // Timeout
+                            return;
+                        }
+                        timerDisplay.textContent = this.formatTime(remaining);
+                    } else {
+                        timerDisplay.textContent = this.formatTime(diff);
+                    }
+                }, 1000);
+                
+                // Initial display
+                timerDisplay.textContent = limit > 0 ? this.formatTime(limit) : "00:00";
+            },
+
+            stopTimer: function() {
+                if (this.quiz.timerInterval) clearInterval(this.quiz.timerInterval);
+            },
+
+            formatTime: function(seconds) {
+                const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const s = (seconds % 60).toString().padStart(2, '0');
+                return `${m}:${s}`;
+            },
+
+            renderQuestion: function() {
+                if (this.quiz.current >= this.quiz.words.length) {
+                    this.finishQuiz();
+                    return;
+                }
+
+                const word = this.quiz.words[this.quiz.current];
+                const qType = this.settings.questionType;
+
+                // Update Progress
+                document.getElementById('progress-display').textContent = `${this.quiz.current + 1} / ${this.quiz.words.length}`;
+
+                // Display Question
+                const qEl = document.getElementById('quiz-question');
+                const subEl = document.getElementById('quiz-subtext');
+                
+                if (qType === 'hanzi') {
+                    qEl.textContent = word.hanzi;
+                    qEl.classList.add('chinese-font');
+                    subEl.textContent = ''; 
+                } else if (qType === 'pinyin') {
+                    qEl.textContent = word.pinyin;
+                    qEl.classList.remove('chinese-font');
+                    subEl.textContent = '';
+                } else {
+                    qEl.textContent = word.lao;
+                    qEl.classList.remove('chinese-font');
+                    subEl.textContent = '';
+                }
+
+                // Generate Choices
+                const distractors = this.getCombinedVocab()
+                    .filter(w => w.id !== word.id)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3);
+                
+                const choices = [word, ...distractors].sort(() => 0.5 - Math.random());
+
+                const container = document.getElementById('choices-container');
+                container.innerHTML = '';
+
+                choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = "p-4 text-lg bg-slate-50 border-2 border-slate-100 rounded-xl hover:bg-blue-50 hover:border-blue-300 transition text-slate-700 font-medium text-left relative";
+                    
+                    if (qType === 'hanzi') btn.textContent = `${choice.pinyin} - ${choice.lao}`;
+                    else if (qType === 'pinyin') btn.textContent = `${choice.hanzi} - ${choice.lao}`;
+                    else btn.textContent = `${choice.hanzi} (${choice.pinyin})`;
+
+                    btn.onclick = () => this.checkAnswer(choice.id === word.id, word, choice);
+                    container.appendChild(btn);
+                });
+            },
+
+            speakCurrentQuestion: function() {
+                const word = this.quiz.words[this.quiz.current];
+                if (word) this.speak(word.hanzi);
+            },
+
+            speak: function(text) {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    window.speechSynthesis.speak(utterance);
+                }
+            },
+
+            checkAnswer: function(isCorrect, questionWord, selectedWord) {
+                const result = {
+                    question: questionWord,
+                    userChoice: selectedWord,
+                    isCorrect: isCorrect
+                };
+                this.quiz.results.push(result);
+
+                if (isCorrect) {
+                    this.quiz.score.correct++;
+                    this.showFeedback(true, questionWord);
+                } else {
+                    this.quiz.score.incorrect++;
+                    this.showFeedback(false, questionWord, selectedWord);
+                }
+            },
+
+            showFeedback: function(isCorrect, word, userChoice = null) {
+                const modal = document.getElementById('feedback-modal');
+                const icon = document.getElementById('fb-icon');
+                const title = document.getElementById('fb-title');
+                const hanzi = document.getElementById('fb-hanzi');
+                const pinyin = document.getElementById('fb-pinyin');
+                const lao = document.getElementById('fb-lao');
+                const userAnsDiv = document.getElementById('fb-user-ans-container');
+                const userAnsText = document.getElementById('fb-user-ans');
+                const nextBtn = document.getElementById('fb-next-btn');
+                const speakBtn = document.getElementById('fb-speak-btn');
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                hanzi.textContent = word.hanzi;
+                pinyin.textContent = word.pinyin;
+                lao.textContent = word.lao;
+                speakBtn.onclick = () => this.speak(word.hanzi);
+
+                if (isCorrect) {
+                    icon.textContent = '🎉';
+                    title.textContent = 'ຖືກຕ້ອງ!';
+                    title.className = "text-3xl font-black text-center mb-2 text-green-600";
+                    nextBtn.className = "w-full py-3.5 bg-green-500 hover:bg-green-600 text-white font-bold rounded-xl transition shadow-lg";
+                    userAnsDiv.classList.add('hidden');
+                } else {
+                    icon.textContent = '😢';
+                    title.textContent = 'ຜິດພາດ';
+                    title.className = "text-3xl font-black text-center mb-2 text-red-500";
+                    nextBtn.className = "w-full py-3.5 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl transition shadow-lg";
+                    
+                    userAnsDiv.classList.remove('hidden');
+                    // Format user answer display
+                    let ansText = '';
+                    if (this.settings.questionType === 'hanzi') ansText = `${userChoice.pinyin} - ${userChoice.lao}`;
+                    else if (this.settings.questionType === 'pinyin') ansText = `${userChoice.hanzi} - ${userChoice.lao}`;
+                    else ansText = `${userChoice.hanzi} (${userChoice.pinyin})`;
+                    userAnsText.textContent = ansText;
+                }
+
+                // Auto speak on correct
+                if(isCorrect) this.speak(word.hanzi);
+
+                nextBtn.onclick = () => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    this.quiz.current++;
+                    this.renderQuestion();
+                };
+                
+                // Enable Enter key for next
+                nextBtn.focus();
+            },
+
+            quitQuiz: function() {
+                if(confirm('ຕ້ອງການຢຸດການທົດສອບບໍ່? ຜົນຄະແນນປັດຈຸບັນຈະຖືກສະຫຼຸບ.')) {
+                    this.finishQuiz();
+                }
+            },
+
+            finishQuiz: function(isTimeout = false) {
+                this.stopTimer();
+                this.quiz.isFinished = true;
+                this.showView('view-results');
+                
+                const total = this.quiz.results.length; // Use actual answered count
+                const correct = this.quiz.score.correct;
+                const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+                const timeSpent = document.querySelector('#timer-display span').textContent;
+                
+                document.getElementById('score-correct').textContent = correct;
+                document.getElementById('score-incorrect').textContent = this.quiz.score.incorrect;
+                document.getElementById('score-percent').textContent = `${percent}%`;
+                document.getElementById('final-time').textContent = timeSpent;
+                
+                // Grade
+                const gradeEl = document.getElementById('final-grade');
+                if (percent >= 90) { gradeEl.textContent = 'A+'; gradeEl.className = 'text-5xl font-extrabold text-green-600'; }
+                else if (percent >= 80) { gradeEl.textContent = 'A'; gradeEl.className = 'text-5xl font-extrabold text-green-500'; }
+                else if (percent >= 70) { gradeEl.textContent = 'B'; gradeEl.className = 'text-5xl font-extrabold text-blue-500'; }
+                else if (percent >= 60) { gradeEl.textContent = 'C'; gradeEl.className = 'text-5xl font-extrabold text-yellow-500'; }
+                else { gradeEl.textContent = 'F'; gradeEl.className = 'text-5xl font-extrabold text-red-500'; }
+
+                if (isTimeout) alert("ໝົດເວລາແລ້ວ!");
+
+                // Render Chart
+                const ctx = document.getElementById('scoreChart').getContext('2d');
+                if (window.myChart) window.myChart.destroy();
+                
+                window.myChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['ຖືກ', 'ຜິດ'],
+                        datasets: [{
+                            data: [correct, this.quiz.score.incorrect],
+                            backgroundColor: ['#22c55e', '#ef4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { cutout: '75%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                });
+
+                // Default tab
+                this.switchResultTab('incorrect');
+            },
+
+            switchResultTab: function(type) {
+                const list = document.getElementById('results-list');
+                const btnCorrect = document.getElementById('tab-correct');
+                const btnIncorrect = document.getElementById('tab-incorrect');
+                
+                list.innerHTML = '';
+
+                // Style Tabs
+                if (type === 'correct') {
+                    btnCorrect.className = "flex-1 py-3 text-green-600 border-b-2 border-green-500 bg-green-50/50 transition font-bold";
+                    btnIncorrect.className = "flex-1 py-3 text-slate-400 hover:text-red-500 transition";
+                } else {
+                    btnIncorrect.className = "flex-1 py-3 text-red-500 border-b-2 border-red-500 bg-red-50/50 transition font-bold";
+                    btnCorrect.className = "flex-1 py-3 text-slate-400 hover:text-green-600 transition";
+                }
+
+                const filtered = this.quiz.results.filter(r => type === 'correct' ? r.isCorrect : !r.isCorrect);
+                
+                if (filtered.length === 0) {
+                    list.innerHTML = `<div class="p-8 text-center text-slate-400">ບໍ່ມີລາຍການ</div>`;
+                    return;
+                }
+
+                filtered.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = "p-4 border-b flex justify-between items-center hover:bg-slate-50 transition";
+                    el.innerHTML = `
+                        <div>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-xl font-bold chinese-font text-slate-800">${item.question.hanzi}</span>
+                                <span class="text-sm text-slate-500">${item.question.pinyin}</span>
+                            </div>
+                            <div class="text-slate-600 font-medium">${item.question.lao}</div>
+                            ${!item.isCorrect ? `<div class="text-xs text-red-400 mt-1">ຕອບ: ${this.formatUserChoice(item.userChoice)}</div>` : ''}
+                        </div>
+                        <button onclick="app.speak('${item.question.hanzi}')" class="p-2 rounded-full bg-slate-100 text-slate-400 hover:bg-blue-100 hover:text-blue-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                        </button>
+                    `;
+                    list.appendChild(el);
+                });
+            },
+
+            formatUserChoice: function(choice) {
+                const qType = this.settings.questionType;
+                if (qType === 'hanzi') return `${choice.pinyin} - ${choice.lao}`;
+                if (qType === 'pinyin') return `${choice.hanzi} - ${choice.lao}`;
+                return `${choice.hanzi} (${choice.pinyin})`;
+            },
+
+            restartQuiz: function() {
+                this.startQuiz();
+            },
+
+            // --- EDITOR FUNCTIONS ---
+            
+            openEditor: function() {
+                this.showView('view-editor');
+                this.renderVocabList();
+            },
+
+            renderVocabList: function() {
+                const list = document.getElementById('vocab-list');
+                const filter = document.getElementById('editor-filter').value;
+                const search = document.getElementById('editor-search').value.toLowerCase();
+                
+                list.innerHTML = '';
+
+                let items = [];
+                if (filter === 'all' || filter === 'hsk1') items = items.concat(this.data.hsk1.map(i => ({...i, source:'HSK1'})));
+                if (filter === 'all' || filter === 'hsk2') items = items.concat(this.data.hsk2.map(i => ({...i, source:'HSK2'})));
+                if (filter === 'all' || filter === 'custom') items = items.concat(this.data.custom.map(i => ({...i, source:'Custom'})));
+
+                items = items.filter(i => 
+                    i.hanzi.includes(search) || 
+                    i.pinyin.toLowerCase().includes(search) || 
+                    i.lao.includes(search)
+                );
+
+                items.forEach(item => {
+                    const el = document.createElement('div');
+                    el.className = "p-4 border-b bg-white hover:bg-slate-50 flex justify-between items-center group";
+                    el.innerHTML = `
+                        <div>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-xl font-bold chinese-font text-blue-800">${item.hanzi}</span>
+                                <span class="text-sm text-slate-500">${item.pinyin}</span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600">${item.source}</span>
+                            </div>
+                            <div class="text-slate-700">${item.lao}</div>
+                        </div>
+                        <button onclick="app.speak('${item.hanzi}')" class="text-slate-300 hover:text-blue-600 p-2">🔊</button>
+                    `;
+                    list.appendChild(el);
+                });
+            },
+
+            showAddWordModal: function() {
+                document.getElementById('word-modal').classList.remove('hidden');
+                document.getElementById('word-modal').classList.add('flex');
+            },
+            
+            toggleEditor: function() {
+                 const view = document.getElementById('view-editor');
+                 if(view.classList.contains('hidden')) this.openEditor();
+                 else this.goHome();
+            }
+
+        };
+
+        // Event Listeners
+        document.getElementById('editor-search').addEventListener('input', () => app.renderVocabList());
+        document.getElementById('editor-filter').addEventListener('change', () => app.renderVocabList());
+        
+        document.getElementById('word-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newWord = {
+                id: Date.now(),
+                hanzi: document.getElementById('wm-hanzi').value,
+                pinyin: document.getElementById('wm-pinyin').value,
+                lao: document.getElementById('wm-lao').value,
+            };
+            
+            app.data.custom.unshift(newWord);
+            localStorage.setItem('customVocab', JSON.stringify(app.data.custom));
+            
+            e.target.reset();
+            document.getElementById('word-modal').classList.add('hidden');
+            document.getElementById('word-modal').classList.remove('flex');
+            app.renderVocabList();
+        });
+
+        // Init
+        app.init();
+
+    </script>
+</body>
+</html>
